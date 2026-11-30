@@ -35,7 +35,7 @@ sandbox.globalThis = sandbox;
 
 vm.runInNewContext(clientCode, sandbox);
 assert.ok(loadedModule, 'client.js should register via window.__ModuleLoader__.load');
-assert.equal(loadedModule.id, 'dsh-readonly-chat');
+assert.equal(loadedModule.id, 'dsh-sidebar-chat');
 
 const mod = loadedModule.factory((id) => {
   if (id === 'react') return fakeReact;
@@ -43,28 +43,28 @@ const mod = loadedModule.factory((id) => {
 });
 
 // 1. Address build/parse roundtrip (subagent + root session)
-const subAddr = mod.buildReadonlyChatAddress({
+const subAddr = mod.buildSidebarChatAddress({
   sessionId: 'dwfa-1234',
   parentSessionId: 'sess-root',
   title: '搜索员·校史沿革',
 });
 assert.equal(
   subAddr,
-  'dsh-resource://readonlychat/session/dwfa-1234?parent=sess-root&mode=unknown&title=%E6%90%9C%E7%B4%A2%E5%91%98%C2%B7%E6%A0%A1%E5%8F%B2%E6%B2%BF%E9%9D%A9',
+  'dsh-resource://sidebarchat/session/dwfa-1234?parent=sess-root&mode=unknown&title=%E6%90%9C%E7%B4%A2%E5%91%98%C2%B7%E6%A0%A1%E5%8F%B2%E6%B2%BF%E9%9D%A9',
 );
-assert.deepEqual({ ...mod.parseReadonlyChatAddress(subAddr) }, {
+assert.deepEqual({ ...mod.parseSidebarChatAddress(subAddr) }, {
   sessionId: 'dwfa-1234',
   parentSessionId: 'sess-root',
   mode: 'unknown',
   title: '搜索员·校史沿革',
 });
 
-const rootAddr = mod.buildReadonlyChatAddress({ sessionId: 'sess-main', title: 'Main' });
-assert.deepEqual({ ...mod.parseReadonlyChatAddress(rootAddr) }, {
+const rootAddr = mod.buildSidebarChatAddress({ sessionId: 'sess-main', title: 'Main' });
+assert.deepEqual({ ...mod.parseSidebarChatAddress(rootAddr) }, {
   sessionId: 'sess-main',
   title: 'Main',
 });
-assert.equal(mod.parseReadonlyChatAddress('dsh-resource://subagentchat/session/x?parent=p&mode=one-shot'), undefined);
+assert.equal(mod.parseSidebarChatAddress('dsh-resource://subagentchat/session/x?parent=p&mode=one-shot'), undefined);
 
 // 2. Plugin registration & resource provider lifecycle
 const cleanups = [];
@@ -125,22 +125,23 @@ const ctx = {
 
 mod.apply(ctx);
 assert.ok(provider, 'resource provider registered');
-assert.equal(provider.protocol, 'readonlychat');
+assert.equal(provider.protocol, 'sidebarchat');
 assert.ok(tabDef, 'sidebarRightTabs registered');
-assert.equal(tabDef.kind, 'dshReadonlyChat');
+assert.equal(tabDef.kind, 'dshSidebarChat');
 assert.equal(tabDef.canOpen(subAddr), true);
 assert.equal(tabDef.title(subAddr), '搜索员·校史沿革');
 assert.equal(slotRegistrations.length, 2);
 
-// 3. Global bridge openSession
-assert.ok(sandbox.__DSH_READONLY_CHAT__, 'global bridge registered');
-sandbox.__DSH_READONLY_CHAT__.openSession({
+// 3. Global bridge openSession (+ legacy alias)
+assert.ok(sandbox.__DSH_SIDEBAR_CHAT__, 'primary global bridge registered');
+assert.equal(sandbox.__DSH_READONLY_CHAT__, sandbox.__DSH_SIDEBAR_CHAT__, 'legacy global bridge alias matches');
+sandbox.__DSH_SIDEBAR_CHAT__.openSession({
   sessionId: 'dwfa-99',
   parentSessionId: 'sess-1',
   title: '审计员',
 });
 assert.equal(opened.length, 1);
-assert.equal(opened[0].options.kind, 'dshReadonlyChat');
+assert.equal(opened[0].options.kind, 'dshSidebarChat');
 assert.equal(opened[0].options.preferNewPane, false);
 
 // 4. Resource stream retains & releases on abort
@@ -160,10 +161,13 @@ assert.equal(end.done, true);
 assert.equal(released, 1);
 
 for (const fn of cleanups) fn();
+assert.equal(sandbox.__DSH_SIDEBAR_CHAT__, undefined);
 assert.equal(sandbox.__DSH_READONLY_CHAT__, undefined);
 
 // 5. Official plugin manifest, icon, locale, and detail assets
 const pkg = JSON.parse(fs.readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
+assert.equal(pkg.name, 'dsh-sidebar-chat');
+assert.equal(pkg.version, '0.1.1');
 assert.equal(pkg.icon, './icon.svg');
 assert.equal(pkg.exports['./icon'], './icon.svg');
 assert.equal(pkg.exports['./locale/*.json'], './locale/*.json');
@@ -186,4 +190,4 @@ for (const loc of ALL_LOCALES) {
 assert.ok(fs.existsSync(new URL('./docs/preview.zh.svg', import.meta.url)), 'preview.zh.svg exists');
 assert.ok(fs.existsSync(new URL('./docs/preview.svg', import.meta.url)), 'preview.svg exists');
 
-console.log('dsh-readonly-chat: all tests passed');
+console.log('dsh-sidebar-chat: all tests passed');

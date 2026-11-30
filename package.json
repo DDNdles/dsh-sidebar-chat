@@ -1,8 +1,8 @@
 {
-  "name": "dsh-readonly-chat",
-  "version": "0.1.0",
+  "name": "dsh-sidebar-chat",
+  "version": "0.1.1",
   "private": true,
-  "description": "Inspect any conversation or subagent history in a right-sidebar tab using the native chat renderer without a composer.",
+  "description": "Open any conversation or subagent in a right-sidebar tab using DSH's native chat renderer without a composer",
   "icon": "./icon.svg",
   "type": "module",
   "main": "./index.js",
@@ -49,6 +49,6 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/DDNdles/dsh-readonly-chat.git"
+    "url": "https://github.com/DDNdles/dsh-sidebar-chat.git"
   }
 }

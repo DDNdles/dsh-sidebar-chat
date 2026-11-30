@@ -2,12 +2,12 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/hero-en-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="../assets/hero-en.svg" />
-  <img alt="dsh-readonly-chat" src="../assets/hero-en.svg" width="100%" />
+  <img alt="dsh-sidebar-chat" src="../assets/hero-en.svg" width="100%" />
 </picture>
 <p>
   <a href="../../LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/license-MIT-3A7BE0?style=flat-square&labelColor=24292F" /></a>
   <a href="../../package.json"><img alt="DSH 0.2.x" src="https://img.shields.io/badge/dsh-0.2.x-3A7BE0?style=flat-square&labelColor=24292F" /></a>
-  <a href="../../client.js"><img alt="Protocol readonlychat://" src="https://img.shields.io/badge/protocol-readonlychat%3A%2F%2F-3A7BE0?style=flat-square&labelColor=24292F" /></a>
+  <a href="../../client.js"><img alt="Protocol sidebarchat://" src="https://img.shields.io/badge/protocol-sidebarchat%3A%2F%2F-3A7BE0?style=flat-square&labelColor=24292F" /></a>
   <a href="../../package.json"><img alt="Zero Dependencies" src="https://img.shields.io/badge/dependencies-0-3A7BE0?style=flat-square&labelColor=24292F" /></a>
 </p>
 <p>
@@ -33,10 +33,10 @@
 </p>
 </div>
 
-**DeepSeek Harness (DSH)** 向けの**軽量な右サイドバー専用ネイティブ読み取り専用チャットビューア**です。メインチャットと完全に同一のネイティブレンダラーで任意のセッションやサブエージェントの履歴（思考過程・ツール呼び出し・Diff・Markdown）を開き、下部入力欄を自動非表示にして閲覧に集中できます。
+**DeepSeek Harness (DSH)** 向けの**軽量な右サイドバー専用ネイティブサイドバーチャット**です。メインチャットと完全に同一のネイティブレンダラーで任意のセッションやサブエージェントの履歴（思考過程・ツール呼び出し・Diff・Markdown）を開き、下部入力欄を自動非表示にして閲覧に集中できます。
 
 <p align="center">
-  <img alt="読み取り専用チャットビューア UI プレビュー" src="../../docs/preview.svg" width="100%" />
+  <img alt="サイドバーチャット UI プレビュー" src="../../docs/preview.svg" width="100%" />
 </p>
 
 > **単一責務の設計**：[MIT License](../../LICENSE) で公開され、**外部依存ゼロ・バックエンド状態ゼロ・メイン会話への干渉ゼロ**です。単独で任意プラグインから利用できるほか、[`dsh-workflow`](https://github.com/DDNdles/dsh-workflow) の推奨パートナーとして動作します。
@@ -45,14 +45,14 @@
 
 ## 概要
 
-| 比較軸 | 簡易トランスクリプト | メインチャット画面 | `dsh-readonly-chat` |
+| 比較軸 | 簡易トランスクリプト | メインチャット画面 | `dsh-sidebar-chat` |
 | --- | --- | --- | --- |
 | **描画エンジン** | 簡易テキスト一覧 | DSH ネイティブ UI | **1:1 DSH ネイティブ UI** |
 | **ツール呼び出し・思考・Diff** | 一部のみ | 完全対応 | **完全対応** |
 | **入力欄** | なし | あり（誤送信リスク） | **自動非表示（純粋な読み取り専用）** |
 | **表示位置** | モーダル重ね表示 | メイン画面切替 | **右サイドバー独立タブで並列閲覧** |
 
-- `dsh-resource://readonlychat/session/<sessionId>` リソースプロトコルと `dshReadonlyChat` 右サイドバータブ種別を登録します。
+- `dsh-resource://sidebarchat/session/<sessionId>` リソースプロトコルと `dshSidebarChat` 右サイドバータブ種別を登録します。
 - タブ表示中は `sessions.retain(...)` でセッション参照を保持し、閉じた瞬間に `reference.release()` で即座に解放します。
 - サブエージェント既定モードに `mode=unknown` を採用し、`continuable` と `one-shot` の双方をモード不一致エラーなく読み込みます。
 
@@ -69,11 +69,11 @@
 
 ### プラグインの導入
 
-[Releases](https://github.com/DDNdles/dsh-readonly-chat/releases) から `dsh-readonly-chat-0.1.0.tgz` を取得するか、ソースからパックします：
+[Releases](https://github.com/DDNdles/dsh-sidebar-chat/releases) から `dsh-sidebar-chat-0.1.1.tgz` を取得するか、ソースからパックします：
 
 ```bash
-git clone https://github.com/DDNdles/dsh-readonly-chat.git
-cd dsh-readonly-chat
+git clone https://github.com/DDNdles/dsh-sidebar-chat.git
+cd dsh-sidebar-chat
 npm test
 npm pack --pack-destination ~/.dsh/plugin-cache
 ```
@@ -81,7 +81,7 @@ npm pack --pack-destination ~/.dsh/plugin-cache
 **方法 1：CLI / Web プロファイル**
 
 ```bash
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-readonly-chat-0.1.0.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-sidebar-chat-0.1.1.tgz
 ```
 
 **方法 2：Desktop クライアント**
@@ -89,7 +89,7 @@ dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-readonly-chat-0.1.0.tgz
 **設定 → プラグイン → ファイルからインストール** で `.tgz` を選ぶか、同梱 CLI で追加して再起動します：
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-readonly-chat-0.1.0.tgz"
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-sidebar-chat-0.1.1.tgz"
 ```
 
 <img alt="03" src="../assets/route-03.svg" width="100%" />
@@ -102,11 +102,11 @@ dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-readonly-chat-0.1.0.tgz
 
 ```ts
 const address =
-  `dsh-resource://readonlychat/session/${encodeURIComponent(sessionId)}` +
+  `dsh-resource://sidebarchat/session/${encodeURIComponent(sessionId)}` +
   `?parent=${encodeURIComponent(parentSessionId)}&mode=unknown&title=${encodeURIComponent(label)}`;
 
 ctx.sidebarRight.openResource(address, {
-  kind: 'dshReadonlyChat',
+  kind: 'dshSidebarChat',
   preferNewPane: false,
 });
 ```
@@ -118,10 +118,10 @@ ctx.sidebarRight.openResource(address, {
 | `mode` | いいえ | `unknown` | サブエージェント種別：`unknown`（自動判定・推奨）/ `continuable` / `one-shot` |
 | `title` | いいえ | セッション名 | 右サイドバータブのカスタムタイトル |
 
-### 方法 2：グローバルブリッジ（`globalThis.__DSH_READONLY_CHAT__`）
+### 方法 2：グローバルブリッジ（`globalThis.__DSH_SIDEBAR_CHAT__`）
 
 ```ts
-globalThis.__DSH_READONLY_CHAT__?.openSession({
+globalThis.__DSH_SIDEBAR_CHAT__?.openSession({
   sessionId,
   parentSessionId,
   title: label,
@@ -136,7 +136,7 @@ globalThis.__DSH_READONLY_CHAT__?.openSession({
 
 [`dsh-workflow`](https://github.com/DDNdles/dsh-workflow) とネイティブに連携します：
 
-1. DSH で **動的ワークフロー**（`dsh-workflow`）と **読み取り専用チャットビューア**（`dsh-readonly-chat`）の両方を有効化します。
+1. DSH で **動的ワークフロー**（`dsh-workflow`）と **サイドバーチャット**（`dsh-sidebar-chat`）の両方を有効化します。
 2. チャットカード・入力欄ドック・実行詳細タブ内の任意のサブエージェントをクリックします。
 3. プロンプト・思考・ツール呼び出し履歴が入力欄なしのネイティブ右サイドバータブで即座に開きます。
 
@@ -145,8 +145,8 @@ globalThis.__DSH_READONLY_CHAT__?.openSession({
 ## リポジトリ構成
 
 ```text
-dsh-readonly-chat/
-├── client.js                 # クライアント本体：readonlychat://・右タブ・ネイティブ会話スロット・ブリッジ
+dsh-sidebar-chat/
+├── client.js                 # クライアント本体：sidebarchat://・右タブ・ネイティブ会話スロット・ブリッジ
 ├── index.js                  # Cordis ホストエントリ（クライアント出力の検出用）
 ├── cordis.patch.yml          # Cordis バンドル定義
 ├── icon.svg                  # 64×64 極簡ラインアート青アイコン

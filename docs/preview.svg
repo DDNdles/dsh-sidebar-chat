@@ -27,8 +27,8 @@
   <rect x="334" y="26" width="154" height="20" rx="6" fill="#FFFFFF" stroke="#E2E8F8" />
   <circle cx="346" cy="36" r="4" fill="url(#pv_en_teal)" />
   <text x="356" y="40" font-family="system-ui,-apple-system,sans-serif" font-size="10.5" font-weight="600" fill="#0F172A">Verifier · Source audit</text>
-  <rect x="546" y="28" width="62" height="16" rx="8" fill="#ECFDF5" stroke="#A7F3D0" />
-  <text x="577" y="39" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="9.5" font-weight="600" fill="#047857">Read-only</text>
+  <rect x="546" y="28" width="62" height="16" rx="8" fill="#EFF6FF" stroke="#BFDBFE" />
+  <text x="577" y="39" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="9.5" font-weight="600" fill="#1D4ED8">Sidebar</text>
   <rect x="444" y="66" width="160" height="28" rx="9" fill="#EEF2FF" />
   <rect x="456" y="75" width="136" height="6" rx="3" fill="#6366F1" fill-opacity="0.5" />
   <rect x="492" y="84" width="100" height="5" rx="2.5" fill="#6366F1" fill-opacity="0.3" />

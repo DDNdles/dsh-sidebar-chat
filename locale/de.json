@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Schreibgeschützter Chat-Viewer",
-    "description": "Öffnet jede Unterhaltung oder Subagenten-Historie in einem Tab der rechten Seitenleiste mit der nativen Chat-Ansicht ohne Eingabefeld.",
+    "title": "Seitenleisten-Chat",
+    "description": "Öffnet beliebige Sitzungen oder Subagenten in einem nativen Chat-Tab der rechten Seitenleiste ohne Eingabefeld",
     "detail": "docs/DETAIL.md"
   }
 }

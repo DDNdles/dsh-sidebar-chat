@@ -2,12 +2,12 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/hero-en-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="../assets/hero-en.svg" />
-  <img alt="dsh-readonly-chat" src="../assets/hero-en.svg" width="100%" />
+  <img alt="dsh-sidebar-chat" src="../assets/hero-en.svg" width="100%" />
 </picture>
 <p>
   <a href="../../LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/license-MIT-3A7BE0?style=flat-square&labelColor=24292F" /></a>
   <a href="../../package.json"><img alt="DSH 0.2.x" src="https://img.shields.io/badge/dsh-0.2.x-3A7BE0?style=flat-square&labelColor=24292F" /></a>
-  <a href="../../client.js"><img alt="Protocol readonlychat://" src="https://img.shields.io/badge/protocol-readonlychat%3A%2F%2F-3A7BE0?style=flat-square&labelColor=24292F" /></a>
+  <a href="../../client.js"><img alt="Protocol sidebarchat://" src="https://img.shields.io/badge/protocol-sidebarchat%3A%2F%2F-3A7BE0?style=flat-square&labelColor=24292F" /></a>
   <a href="../../package.json"><img alt="Zero Dependencies" src="https://img.shields.io/badge/dependencies-0-3A7BE0?style=flat-square&labelColor=24292F" /></a>
 </p>
 <p>
@@ -36,7 +36,7 @@
 **Ein leichtgewichtiger, nativer schreibgeschützter Chat-Viewer für die rechte Seitenleiste von DeepSeek Harness (DSH).** Öffnet jede Sitzung oder Subagenten-Historie mit dem exakten nativen Hauptchat-Renderer (inkl. Denkschritten, Tool-Aufrufen, Diffs und Markdown) und blendet das untere Eingabefeld automatisch aus.
 
 <p align="center">
-  <img alt="Vorschau des schreibgeschützten Chat-Viewers" src="../../docs/preview.svg" width="100%" />
+  <img alt="Vorschau des Seitenleisten-Chats" src="../../docs/preview.svg" width="100%" />
 </p>
 
 > **Klares Einzelzweck-Design**: Unter [MIT-Lizenz](../../LICENSE), mit **null externen Abhängigkeiten, null Backend-Zustand und ohne Eingriff in den Hauptchat**. Ideal eigenständig oder als Partner für [`dsh-workflow`](https://github.com/DDNdles/dsh-workflow).
@@ -45,14 +45,14 @@
 
 ## Überblick
 
-| Kriterium | Einfaches Transkript | Hauptchat | `dsh-readonly-chat` |
+| Kriterium | Einfaches Transkript | Hauptchat | `dsh-sidebar-chat` |
 | --- | --- | --- | --- |
 | **Renderer** | Einfache Textliste | Nativer DSH-Chat | **1:1 Nativer DSH-Chat** |
 | **Tools / Denken / Diffs** | Teilweise | Vollständig | **Vollständig** |
 | **Eingabefeld** | Keines | Vorhanden | **Automatisch ausgeblendet (nur lesen)** |
 | **Position** | Overlay | Ersetzt Hauptansicht | **Eigener Tab rechts neben dem Hauptchat** |
 
-- Registriert das Ressourcenprotokoll `dsh-resource://readonlychat/session/<sessionId>` und den Tab-Typ `dshReadonlyChat`.
+- Registriert das Ressourcenprotokoll `dsh-resource://sidebarchat/session/<sessionId>` und den Tab-Typ `dshSidebarChat`.
 - Hält Sitzungsreferenzen mit `sessions.retain(...)` aktiv und gibt sie beim Schließen sofort via `reference.release()` frei.
 - Verwendet standardmäßig `mode=unknown`, sodass sowohl `continuable`- als auch `one-shot`-Subagenten ohne Modusfehler geladen werden.
 
@@ -69,11 +69,11 @@
 
 ### Plugin installieren
 
-Laden Sie `dsh-readonly-chat-0.1.0.tgz` aus den [Releases](https://github.com/DDNdles/dsh-readonly-chat/releases) herunter oder packen Sie es lokal:
+Laden Sie `dsh-sidebar-chat-0.1.1.tgz` aus den [Releases](https://github.com/DDNdles/dsh-sidebar-chat/releases) herunter oder packen Sie es lokal:
 
 ```bash
-git clone https://github.com/DDNdles/dsh-readonly-chat.git
-cd dsh-readonly-chat
+git clone https://github.com/DDNdles/dsh-sidebar-chat.git
+cd dsh-sidebar-chat
 npm test
 npm pack --pack-destination ~/.dsh/plugin-cache
 ```
@@ -81,7 +81,7 @@ npm pack --pack-destination ~/.dsh/plugin-cache
 **Option 1: CLI- / Web-Profil**
 
 ```bash
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-readonly-chat-0.1.0.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-sidebar-chat-0.1.1.tgz
 ```
 
 **Option 2: Desktop-Client**
@@ -89,7 +89,7 @@ dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-readonly-chat-0.1.0.tgz
 Installieren Sie das `.tgz` über **Einstellungen → Plugins → Aus Datei installieren** oder über die Desktop-CLI und starten Sie die App neu:
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-readonly-chat-0.1.0.tgz"
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-sidebar-chat-0.1.1.tgz"
 ```
 
 <img alt="03" src="../assets/route-03.svg" width="100%" />
@@ -102,11 +102,11 @@ Jedes Client-Plugin kann ohne harte Abhängigkeit eine schreibgeschützte Ansich
 
 ```ts
 const address =
-  `dsh-resource://readonlychat/session/${encodeURIComponent(sessionId)}` +
+  `dsh-resource://sidebarchat/session/${encodeURIComponent(sessionId)}` +
   `?parent=${encodeURIComponent(parentSessionId)}&mode=unknown&title=${encodeURIComponent(label)}`;
 
 ctx.sidebarRight.openResource(address, {
-  kind: 'dshReadonlyChat',
+  kind: 'dshSidebarChat',
   preferNewPane: false,
 });
 ```
@@ -118,10 +118,10 @@ ctx.sidebarRight.openResource(address, {
 | `mode` | Nein | `unknown` | Subagenten-Modus: `unknown` (empfohlen) / `continuable` / `one-shot` |
 | `title` | Nein | Sitzungstitel | Benutzerdefinierter Tab-Titel |
 
-### Option 2: Globale Bridge (`globalThis.__DSH_READONLY_CHAT__`)
+### Option 2: Globale Bridge (`globalThis.__DSH_SIDEBAR_CHAT__`)
 
 ```ts
-globalThis.__DSH_READONLY_CHAT__?.openSession({
+globalThis.__DSH_SIDEBAR_CHAT__?.openSession({
   sessionId,
   parentSessionId,
   title: label,
@@ -136,7 +136,7 @@ globalThis.__DSH_READONLY_CHAT__?.openSession({
 
 Harmoniert nahtlos mit [`dsh-workflow`](https://github.com/DDNdles/dsh-workflow):
 
-1. Aktivieren Sie sowohl **Dynamische Workflows** (`dsh-workflow`) als auch **Schreibgeschützter Chat-Viewer** (`dsh-readonly-chat`).
+1. Aktivieren Sie sowohl **Dynamische Workflows** (`dsh-workflow`) als auch **Seitenleisten-Chat** (`dsh-sidebar-chat`).
 2. Klicken Sie in einer Workflow-Karte, im Dock oder im Detail-Tab auf einen beliebigen Subagenten.
 3. Der vollständige native Verlauf öffnet sich sofort schreibgeschützt in der rechten Seitenleiste.
 
@@ -145,8 +145,8 @@ Harmoniert nahtlos mit [`dsh-workflow`](https://github.com/DDNdles/dsh-workflow)
 ## Repository-Struktur
 
 ```text
-dsh-readonly-chat/
-├── client.js                 # Client-Kern: readonlychat://, Seitenleisten-Tab, nativer Chat-Slot, Bridge
+dsh-sidebar-chat/
+├── client.js                 # Client-Kern: sidebarchat://, Seitenleisten-Tab, nativer Chat-Slot, Bridge
 ├── index.js                  # Cordis-Host-Shim zum Ausliefern des Client-Exports
 ├── cordis.patch.yml          # Cordis-Bundle-Deklaration
 ├── icon.svg                  # Scharfes 64×64 Minimalist-Icon in Blau

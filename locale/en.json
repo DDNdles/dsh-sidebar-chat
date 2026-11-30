@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Read-only chat viewer",
-    "description": "Inspect any conversation or subagent history in a right-sidebar tab using the native chat renderer without a composer.",
+    "title": "Sidebar Chat",
+    "description": "Open any conversation or subagent in a right-sidebar tab using the native chat renderer without a composer",
     "detail": "docs/DETAIL.md"
   }
 }

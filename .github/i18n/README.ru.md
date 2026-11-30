@@ -2,12 +2,12 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/hero-en-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="../assets/hero-en.svg" />
-  <img alt="dsh-readonly-chat" src="../assets/hero-en.svg" width="100%" />
+  <img alt="dsh-sidebar-chat" src="../assets/hero-en.svg" width="100%" />
 </picture>
 <p>
   <a href="../../LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/license-MIT-3A7BE0?style=flat-square&labelColor=24292F" /></a>
   <a href="../../package.json"><img alt="DSH 0.2.x" src="https://img.shields.io/badge/dsh-0.2.x-3A7BE0?style=flat-square&labelColor=24292F" /></a>
-  <a href="../../client.js"><img alt="Protocol readonlychat://" src="https://img.shields.io/badge/protocol-readonlychat%3A%2F%2F-3A7BE0?style=flat-square&labelColor=24292F" /></a>
+  <a href="../../client.js"><img alt="Protocol sidebarchat://" src="https://img.shields.io/badge/protocol-sidebarchat%3A%2F%2F-3A7BE0?style=flat-square&labelColor=24292F" /></a>
   <a href="../../package.json"><img alt="Zero Dependencies" src="https://img.shields.io/badge/dependencies-0-3A7BE0?style=flat-square&labelColor=24292F" /></a>
 </p>
 <p>
@@ -33,7 +33,7 @@
 </p>
 </div>
 
-**Лёгкий нативный просмотрщик чата только для чтения в правой боковой панели DeepSeek Harness (DSH).** Открывает любую сессию или историю субагента в точном рендерере основного чата — с блоками рассуждений, вызовами инструментов, diff и Markdown — автоматически скрывая поле ввода.
+**Лёгкий нативный чат в боковой панели в правой боковой панели DeepSeek Harness (DSH).** Открывает любую сессию или историю субагента в точном рендерере основного чата — с блоками рассуждений, вызовами инструментов, diff и Markdown — автоматически скрывая поле ввода.
 
 <p align="center">
   <img alt="Предпросмотр интерфейса просмотра чата только для чтения" src="../../docs/preview.svg" width="100%" />
@@ -45,14 +45,14 @@
 
 ## Обзор
 
-| Параметр | Простой транскрипт | Основной чат | `dsh-readonly-chat` |
+| Параметр | Простой транскрипт | Основной чат | `dsh-sidebar-chat` |
 | --- | --- | --- | --- |
 | **Рендерер** | Упрощённый текст | Нативный чат DSH | **Нативный чат DSH 1:1** |
 | **Инструменты / Мысли / Diff** | Частично | Полностью | **Полностью** |
 | **Поле ввода** | Нет | Есть | **Скрыто автоматически (только чтение)** |
 | **Расположение** | Поверх экрана | Смена вида | **Отдельная вкладка в правой панели** |
 
-- Регистрирует протокол ресурсов `dsh-resource://readonlychat/session/<sessionId>` и тип вкладки `dshReadonlyChat`.
+- Регистрирует протокол ресурсов `dsh-resource://sidebarchat/session/<sessionId>` и тип вкладки `dshSidebarChat`.
 - Удерживает ссылку на сессию (`sessions.retain`) пока вкладка открыта и немедленно освобождает (`reference.release()`) при закрытии.
 - По умолчанию передаёт `mode=unknown`, обеспечивая совместимость как с `continuable`, так и с `one-shot` субагентами.
 
@@ -69,11 +69,11 @@
 
 ### Установка плагина
 
-Скачайте `dsh-readonly-chat-0.1.0.tgz` из [Releases](https://github.com/DDNdles/dsh-readonly-chat/releases) или упакуйте локально:
+Скачайте `dsh-sidebar-chat-0.1.1.tgz` из [Releases](https://github.com/DDNdles/dsh-sidebar-chat/releases) или упакуйте локально:
 
 ```bash
-git clone https://github.com/DDNdles/dsh-readonly-chat.git
-cd dsh-readonly-chat
+git clone https://github.com/DDNdles/dsh-sidebar-chat.git
+cd dsh-sidebar-chat
 npm test
 npm pack --pack-destination ~/.dsh/plugin-cache
 ```
@@ -81,7 +81,7 @@ npm pack --pack-destination ~/.dsh/plugin-cache
 **Вариант 1: Профиль CLI / Web**
 
 ```bash
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-readonly-chat-0.1.0.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-sidebar-chat-0.1.1.tgz
 ```
 
 **Вариант 2: Desktop-клиент**
@@ -89,7 +89,7 @@ dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-readonly-chat-0.1.0.tgz
 Установите `.tgz` через **Настройки → Плагины → Установить из файла** или через CLI Desktop и перезапустите клиент:
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-readonly-chat-0.1.0.tgz"
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-sidebar-chat-0.1.1.tgz"
 ```
 
 <img alt="03" src="../assets/route-03.svg" width="100%" />
@@ -102,11 +102,11 @@ dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-readonly-chat-0.1.0.tgz
 
 ```ts
 const address =
-  `dsh-resource://readonlychat/session/${encodeURIComponent(sessionId)}` +
+  `dsh-resource://sidebarchat/session/${encodeURIComponent(sessionId)}` +
   `?parent=${encodeURIComponent(parentSessionId)}&mode=unknown&title=${encodeURIComponent(label)}`;
 
 ctx.sidebarRight.openResource(address, {
-  kind: 'dshReadonlyChat',
+  kind: 'dshSidebarChat',
   preferNewPane: false,
 });
 ```
@@ -118,10 +118,10 @@ ctx.sidebarRight.openResource(address, {
 | `mode` | Нет | `unknown` | Режим: `unknown` (автоопределение) / `continuable` / `one-shot` |
 | `title` | Нет | Заголовок сессии | Пользовательский заголовок вкладки |
 
-### Вариант 2: Глобальный мост (`globalThis.__DSH_READONLY_CHAT__`)
+### Вариант 2: Глобальный мост (`globalThis.__DSH_SIDEBAR_CHAT__`)
 
 ```ts
-globalThis.__DSH_READONLY_CHAT__?.openSession({
+globalThis.__DSH_SIDEBAR_CHAT__?.openSession({
   sessionId,
   parentSessionId,
   title: label,
@@ -136,7 +136,7 @@ globalThis.__DSH_READONLY_CHAT__?.openSession({
 
 Бесшовно работает в паре с [`dsh-workflow`](https://github.com/DDNdles/dsh-workflow):
 
-1. Включите **Динамические процессы** (`dsh-workflow`) и **Просмотр чата только для чтения** (`dsh-readonly-chat`).
+1. Включите **Динамические процессы** (`dsh-workflow`) и **Чат в боковой панели** (`dsh-sidebar-chat`).
 2. Нажмите на любого субагента в карточке чата, доке или на вкладке деталей запуска.
 3. Полная нативная история субагента откроется справа без поля ввода.
 
@@ -145,8 +145,8 @@ globalThis.__DSH_READONLY_CHAT__?.openSession({
 ## Структура репозитория
 
 ```text
-dsh-readonly-chat/
-├── client.js                 # Ядро клиента: readonlychat://, боковая вкладка, нативный чат и глобальный мост
+dsh-sidebar-chat/
+├── client.js                 # Ядро клиента: sidebarchat://, боковая вкладка, нативный чат и глобальный мост
 ├── index.js                  # Хост-заглушка Cordis для публикации exports["./client"]
 ├── cordis.patch.yml          # Декларация бандла Cordis
 ├── icon.svg                  # Чёткая синяя минималистичная иконка 64×64
