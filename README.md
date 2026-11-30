@@ -13,6 +13,8 @@
 <p>
   <img alt="DeepSeek Harness" src=".github/assets/logo-dsh.png" width="22" height="22" align="absmiddle" />
   &nbsp;<strong>DeepSeek Harness</strong>
+  &nbsp;&nbsp;·&nbsp;&nbsp;
+  <strong>中文</strong> / <a href="README.en.md">English</a>
 </p>
 <p>
   <a href="#设计概览">01 设计概览</a> &nbsp;&nbsp;
@@ -30,6 +32,10 @@
 <img alt="01" src=".github/assets/route-01.svg" width="100%" />
 
 ## 设计概览
+
+<p align="center">
+  <img alt="只读会话查看器界面预览" src="docs/preview.zh.svg" width="100%" />
+</p>
 
 | 对比维度 | 普通转录抽屉 | 主对话页 | `dsh-readonly-chat` |
 | --- | --- | --- | --- |
