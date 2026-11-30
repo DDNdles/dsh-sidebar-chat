@@ -142,7 +142,7 @@ dsh-readonly-chat/
 ├── index.js                  # Cordis 宿主入口占位（用于加载器发现并下发 client 出口）
 ├── cordis.patch.yml          # Cordis bundle 声明
 ├── icon.svg                  # 官方 36×36 风格蓝绿渐变插件图标
-├── locale/                   # 插件管理器中英文标题、简介与详情页映射（zh.json / en.json）
+├── locale/                   # 8 门 DSH 界面语言包（zh / en / ja / de / es / fr / pt / ru）
 ├── docs/                     # 插件详情页文档与矢量预览图（DETAIL.zh.md / DETAIL.md）
 ├── test.mjs                  # 零依赖 Node 单元测试（URI 编解码、引用保活释放、清单校验）
 └── package.json              # DSH bundle 元数据与客户端注入声明

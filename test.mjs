@@ -74,13 +74,17 @@ const slotRegistrations = [];
 const opened = [];
 let released = 0;
 
+const registeredLocales = {};
 const ctx = {
   effect(fn) {
     const cleanup = fn();
     if (typeof cleanup === 'function') cleanups.push(cleanup);
   },
   locale: {
-    register() { return () => {}; },
+    register(_ns, dict) {
+      Object.assign(registeredLocales, dict);
+      return () => {};
+    },
     bind() { return (key) => key; },
   },
   resources: {
@@ -167,7 +171,12 @@ assert.ok(fs.existsSync(new URL('./icon.svg', import.meta.url)), 'icon.svg exist
 const iconSvg = fs.readFileSync(new URL('./icon.svg', import.meta.url), 'utf8');
 assert.ok(iconSvg.includes('viewBox="0 0 64 64"'), 'icon.svg follows crisp 64x64 minimalist style');
 
-for (const loc of ['zh', 'en']) {
+const ALL_LOCALES = ['zh', 'en', 'ja', 'de', 'es', 'fr', 'pt', 'ru'];
+assert.deepEqual(Object.keys(registeredLocales).sort(), [...ALL_LOCALES].sort(), 'all 8 runtime locales registered');
+for (const loc of ALL_LOCALES) {
+  assert.ok(registeredLocales[loc]['tab.fallback'], `${loc} runtime tab.fallback`);
+  assert.ok(registeredLocales[loc]['state.loading'], `${loc} runtime state.loading`);
+  assert.ok(registeredLocales[loc]['state.error'], `${loc} runtime state.error`);
   const dict = JSON.parse(fs.readFileSync(new URL(`./locale/${loc}.json`, import.meta.url), 'utf8'));
   assert.ok(dict.meta?.title, `${loc} meta.title present`);
   assert.ok(dict.meta?.description, `${loc} meta.description present`);

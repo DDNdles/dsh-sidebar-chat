@@ -32,6 +32,36 @@ window.__ModuleLoader__.load({
         'state.loading': 'Loading conversation…',
         'state.error': 'Unable to load this session',
       },
+      ja: {
+        'tab.fallback': '会話履歴',
+        'state.loading': '会話を読み込み中…',
+        'state.error': 'このセッションを読み込めませんでした',
+      },
+      de: {
+        'tab.fallback': 'Unterhaltung',
+        'state.loading': 'Unterhaltung wird geladen…',
+        'state.error': 'Diese Sitzung konnte nicht geladen werden',
+      },
+      es: {
+        'tab.fallback': 'Conversación',
+        'state.loading': 'Cargando conversación…',
+        'state.error': 'No se pudo cargar esta sesión',
+      },
+      fr: {
+        'tab.fallback': 'Conversation',
+        'state.loading': 'Chargement de la conversation…',
+        'state.error': 'Impossible de charger cette session',
+      },
+      pt: {
+        'tab.fallback': 'Conversa',
+        'state.loading': 'Carregando conversa…',
+        'state.error': 'Não foi possível carregar esta sessão',
+      },
+      ru: {
+        'tab.fallback': 'Диалог',
+        'state.loading': 'Загрузка диалога…',
+        'state.error': 'Не удалось загрузить эту сессию',
+      },
     };
 
     const VALID_MODES = new Set(['one-shot', 'continuable', 'unknown']);

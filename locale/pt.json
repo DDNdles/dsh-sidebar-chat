@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Visualizador de chat somente leitura",
+    "description": "Abre qualquer conversa ou histórico de subagente em uma aba da barra lateral direita usando a visualização nativa do chat, sem caixa de entrada.",
+    "detail": "docs/DETAIL.md"
+  }
+}

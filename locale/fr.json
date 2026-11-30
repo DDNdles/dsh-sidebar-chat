@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Visionneuse de chat en lecture seule",
+    "description": "Ouvre toute conversation ou historique de sous-agent dans un onglet de la barre latérale droite avec le rendu natif du chat, sans zone de saisie.",
+    "detail": "docs/DETAIL.md"
+  }
+}

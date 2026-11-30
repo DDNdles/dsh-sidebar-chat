@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Schreibgeschützter Chat-Viewer",
+    "description": "Öffnet jede Unterhaltung oder Subagenten-Historie in einem Tab der rechten Seitenleiste mit der nativen Chat-Ansicht ohne Eingabefeld.",
+    "detail": "docs/DETAIL.md"
+  }
+}

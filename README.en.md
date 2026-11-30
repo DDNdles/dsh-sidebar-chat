@@ -142,7 +142,7 @@ dsh-readonly-chat/
 ├── index.js                  # Cordis host shim so the loader discovers and ships exports["./client"]
 ├── cordis.patch.yml          # Cordis bundle declaration
 ├── icon.svg                  # Crisp 64×64 minimalist line-art plugin icon
-├── locale/                   # Plugin manager zh/en titles, descriptions, and detail links
+├── locale/                   # 8 DSH UI locales (zh / en / ja / de / es / fr / pt / ru)
 ├── docs/                     # Plugin detail docs and vector previews (DETAIL.zh.md / DETAIL.md)
 ├── test.mjs                  # Zero-dependency Node tests (URI codec, retain/release lifecycle, manifest check)
 └── package.json              # DSH bundle metadata and client injections
