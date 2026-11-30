@@ -1,8 +1,8 @@
 <div align="center">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset=".github/assets/hero.svg" />
-  <img alt="dsh-readonly-chat" src=".github/assets/hero.svg" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-en-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/hero-en.svg" />
+  <img alt="dsh-readonly-chat" src=".github/assets/hero-en.svg" width="100%" />
 </picture>
 <p>
   <a href="LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/license-MIT-3A7BE0?style=flat-square&labelColor=24292F" /></a>
