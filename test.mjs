@@ -165,7 +165,7 @@ assert.equal(pkg.exports['./icon'], './icon.svg');
 assert.equal(pkg.exports['./locale/*.json'], './locale/*.json');
 assert.ok(fs.existsSync(new URL('./icon.svg', import.meta.url)), 'icon.svg exists');
 const iconSvg = fs.readFileSync(new URL('./icon.svg', import.meta.url), 'utf8');
-assert.ok(iconSvg.includes('viewBox="0 0 36 36"'), 'icon.svg follows official 36x36 template');
+assert.ok(iconSvg.includes('viewBox="0 0 64 64"'), 'icon.svg follows crisp 64x64 minimalist style');
 
 for (const loc of ['zh', 'en']) {
   const dict = JSON.parse(fs.readFileSync(new URL(`./locale/${loc}.json`, import.meta.url), 'utf8'));
