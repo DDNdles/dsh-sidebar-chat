@@ -1,0 +1,180 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const clientCode = fs.readFileSync(new URL('./client.js', import.meta.url), 'utf8');
+let loadedModule = null;
+
+const fakeReact = {
+  Fragment: Symbol('Fragment'),
+  createElement(type, props, ...children) {
+    return { type, props: props ?? {}, children };
+  },
+};
+
+const sandbox = {
+  URL,
+  URLSearchParams,
+  Promise,
+  Set,
+  Symbol,
+  Error,
+  encodeURIComponent,
+  decodeURIComponent,
+  JSON,
+  window: {
+    __ModuleLoader__: {
+      load(def) {
+        loadedModule = def;
+      },
+    },
+  },
+  globalThis: {},
+};
+sandbox.globalThis = sandbox;
+
+vm.runInNewContext(clientCode, sandbox);
+assert.ok(loadedModule, 'client.js should register via window.__ModuleLoader__.load');
+assert.equal(loadedModule.id, 'dsh-readonly-chat');
+
+const mod = loadedModule.factory((id) => {
+  if (id === 'react') return fakeReact;
+  throw new Error(`unexpected require(${id})`);
+});
+
+// 1. Address build/parse roundtrip (subagent + root session)
+const subAddr = mod.buildReadonlyChatAddress({
+  sessionId: 'dwfa-1234',
+  parentSessionId: 'sess-root',
+  title: '搜索员·校史沿革',
+});
+assert.equal(
+  subAddr,
+  'dsh-resource://readonlychat/session/dwfa-1234?parent=sess-root&mode=unknown&title=%E6%90%9C%E7%B4%A2%E5%91%98%C2%B7%E6%A0%A1%E5%8F%B2%E6%B2%BF%E9%9D%A9',
+);
+assert.deepEqual({ ...mod.parseReadonlyChatAddress(subAddr) }, {
+  sessionId: 'dwfa-1234',
+  parentSessionId: 'sess-root',
+  mode: 'unknown',
+  title: '搜索员·校史沿革',
+});
+
+const rootAddr = mod.buildReadonlyChatAddress({ sessionId: 'sess-main', title: 'Main' });
+assert.deepEqual({ ...mod.parseReadonlyChatAddress(rootAddr) }, {
+  sessionId: 'sess-main',
+  title: 'Main',
+});
+assert.equal(mod.parseReadonlyChatAddress('dsh-resource://subagentchat/session/x?parent=p&mode=one-shot'), undefined);
+
+// 2. Plugin registration & resource provider lifecycle
+const cleanups = [];
+let provider = null;
+let tabDef = null;
+const slotRegistrations = [];
+const opened = [];
+let released = 0;
+
+const ctx = {
+  effect(fn) {
+    const cleanup = fn();
+    if (typeof cleanup === 'function') cleanups.push(cleanup);
+  },
+  locale: {
+    register() { return () => {}; },
+    bind() { return (key) => key; },
+  },
+  resources: {
+    register(p) {
+      provider = p;
+      return () => { provider = null; };
+    },
+  },
+  sidebarRightTabs: {
+    register(def) {
+      tabDef = def;
+      return () => { tabDef = null; };
+    },
+  },
+  sidebarRight: {
+    openResource(address, options) {
+      opened.push({ address, options });
+    },
+  },
+  slots: {
+    inject(_name, fn) { return fn(); },
+    register(meta, component) {
+      slotRegistrations.push({ meta, component });
+      return () => {};
+    },
+  },
+  sessions: {
+    list: { getSnapshot: () => ({ byId: {} }) },
+    retain(target, options) {
+      return {
+        target,
+        source: options.source,
+        release() { released += 1; },
+      };
+    },
+  },
+};
+
+mod.apply(ctx);
+assert.ok(provider, 'resource provider registered');
+assert.equal(provider.protocol, 'readonlychat');
+assert.ok(tabDef, 'sidebarRightTabs registered');
+assert.equal(tabDef.kind, 'dshReadonlyChat');
+assert.equal(tabDef.canOpen(subAddr), true);
+assert.equal(tabDef.title(subAddr), '搜索员·校史沿革');
+assert.equal(slotRegistrations.length, 2);
+
+// 3. Global bridge openSession
+assert.ok(sandbox.__DSH_READONLY_CHAT__, 'global bridge registered');
+sandbox.__DSH_READONLY_CHAT__.openSession({
+  sessionId: 'dwfa-99',
+  parentSessionId: 'sess-1',
+  title: '审计员',
+});
+assert.equal(opened.length, 1);
+assert.equal(opened[0].options.kind, 'dshReadonlyChat');
+assert.equal(opened[0].options.preferNewPane, false);
+
+// 4. Resource stream retains & releases on abort
+const ac = new AbortController();
+const iter = provider.open(subAddr, { signal: ac.signal });
+const first = await iter.next();
+assert.equal(first.done, false);
+assert.equal(first.value.ok, true);
+assert.deepEqual({ ...first.value.value.reference.target }, {
+  parentSessionId: 'sess-root',
+  childSessionId: 'dwfa-1234',
+  mode: 'unknown',
+});
+ac.abort();
+const end = await iter.next();
+assert.equal(end.done, true);
+assert.equal(released, 1);
+
+for (const fn of cleanups) fn();
+assert.equal(sandbox.__DSH_READONLY_CHAT__, undefined);
+
+// 5. Official plugin manifest, icon, locale, and detail assets
+const pkg = JSON.parse(fs.readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
+assert.equal(pkg.icon, './icon.svg');
+assert.equal(pkg.exports['./icon'], './icon.svg');
+assert.equal(pkg.exports['./locale/*.json'], './locale/*.json');
+assert.ok(fs.existsSync(new URL('./icon.svg', import.meta.url)), 'icon.svg exists');
+const iconSvg = fs.readFileSync(new URL('./icon.svg', import.meta.url), 'utf8');
+assert.ok(iconSvg.includes('viewBox="0 0 36 36"'), 'icon.svg follows official 36x36 template');
+
+for (const loc of ['zh', 'en']) {
+  const dict = JSON.parse(fs.readFileSync(new URL(`./locale/${loc}.json`, import.meta.url), 'utf8'));
+  assert.ok(dict.meta?.title, `${loc} meta.title present`);
+  assert.ok(dict.meta?.description, `${loc} meta.description present`);
+  assert.ok(dict.meta?.detail, `${loc} meta.detail present`);
+  assert.ok(fs.existsSync(new URL(`./${dict.meta.detail}`, import.meta.url)), `${loc} detail doc exists`);
+}
+assert.ok(fs.existsSync(new URL('./docs/preview.zh.svg', import.meta.url)), 'preview.zh.svg exists');
+assert.ok(fs.existsSync(new URL('./docs/preview.svg', import.meta.url)), 'preview.svg exists');
+
+console.log('dsh-readonly-chat: all tests passed');
