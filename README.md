@@ -13,8 +13,16 @@
 <p>
   <img alt="DeepSeek Harness" src=".github/assets/logo-dsh.png" width="22" height="22" align="absmiddle" />
   &nbsp;<strong>DeepSeek Harness</strong>
-  &nbsp;&nbsp;·&nbsp;&nbsp;
-  <strong>中文</strong> / <a href="README.en.md">English</a>
+</p>
+<p>
+  <strong>简体中文</strong> ·
+  <a href=".github/i18n/README.en.md">English</a> ·
+  <a href=".github/i18n/README.ja.md">日本語</a> ·
+  <a href=".github/i18n/README.de.md">Deutsch</a> ·
+  <a href=".github/i18n/README.es.md">Español</a> ·
+  <a href=".github/i18n/README.fr.md">Français</a> ·
+  <a href=".github/i18n/README.pt.md">Português</a> ·
+  <a href=".github/i18n/README.ru.md">Русский</a>
 </p>
 <p>
   <a href="#设计概览">01 设计概览</a> &nbsp;&nbsp;
@@ -27,15 +35,15 @@
 
 面向 **DeepSeek Harness (DSH)** 的**轻量级右侧栏原生只读会话查看器插件**。可在右侧栏新标签页中直接复用主对话的原生会话渲染器查看任意会话或子智能体历史，界面排版、思考过程、工具调用与代码块均与主对话完全一致，同时自动隐藏底部输入框，专注只读查阅。
 
+<p align="center">
+  <img alt="只读会话查看器界面预览" src="docs/preview.zh.svg" width="100%" />
+</p>
+
 > **单一职责边界**：插件采用 [MIT License](LICENSE)，**零外部依赖、零后端状态、零侵入修改主对话**。既可单独安装供任意插件按协议调用，也是 [`dsh-workflow`](https://github.com/DDNdles/dsh-workflow) 查看子智能体对话轨迹的推荐搭档。
 
 <img alt="01" src=".github/assets/route-01.svg" width="100%" />
 
 ## 设计概览
-
-<p align="center">
-  <img alt="只读会话查看器界面预览" src="docs/preview.zh.svg" width="100%" />
-</p>
 
 | 对比维度 | 普通转录抽屉 | 主对话页 | `dsh-readonly-chat` |
 | --- | --- | --- | --- |
@@ -141,7 +149,7 @@ dsh-readonly-chat/
 ├── client.js                 # 客户端核心：readonlychat:// 资源提供者、右侧栏 Tab、原生对话插槽与全局桥接
 ├── index.js                  # Cordis 宿主入口占位（用于加载器发现并下发 client 出口）
 ├── cordis.patch.yml          # Cordis bundle 声明
-├── icon.svg                  # 官方 36×36 风格蓝绿渐变插件图标
+├── icon.svg                  # 64×64 极简线框蓝插件图标
 ├── locale/                   # 8 门 DSH 界面语言包（zh / en / ja / de / es / fr / pt / ru）
 ├── docs/                     # 插件详情页文档与矢量预览图（DETAIL.zh.md / DETAIL.md）
 ├── test.mjs                  # 零依赖 Node 单元测试（URI 编解码、引用保活释放、清单校验）
