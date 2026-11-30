@@ -13,9 +13,6 @@
 <p>
   <img alt="DeepSeek Harness" src=".github/assets/logo-dsh.png" width="22" height="22" align="absmiddle" />
   &nbsp;<strong>DeepSeek Harness</strong>
-  &nbsp;&nbsp;·&nbsp;&nbsp;
-  <img alt="词元工坊" src=".github/assets/logo-tokenworks.png" width="22" height="22" align="absmiddle" />
-  &nbsp;<strong>词元工坊（TokenWorks）</strong>
 </p>
 <p>
   <a href="#设计概览">01 设计概览</a> &nbsp;&nbsp;
@@ -26,7 +23,7 @@
 </p>
 </div>
 
-面向 **DeepSeek Harness (DSH)** 与 **词元工坊（TokenWorks）** 的**轻量级右侧栏原生只读会话查看器插件**。可在右侧栏新标签页中直接复用主对话的原生会话渲染器查看任意会话或子智能体历史，界面排版、思考过程、工具调用与代码块均与主对话完全一致，同时自动隐藏底部输入框，专注只读查阅。
+面向 **DeepSeek Harness (DSH)** 的**轻量级右侧栏原生只读会话查看器插件**。可在右侧栏新标签页中直接复用主对话的原生会话渲染器查看任意会话或子智能体历史，界面排版、思考过程、工具调用与代码块均与主对话完全一致，同时自动隐藏底部输入框，专注只读查阅。
 
 > **单一职责边界**：插件采用 [MIT License](LICENSE)，**零外部依赖、零后端状态、零侵入修改主对话**。既可单独安装供任意插件按协议调用，也是 [`dsh-workflow`](https://github.com/DDNdles/dsh-workflow) 查看子智能体对话轨迹的推荐搭档。
 
@@ -53,7 +50,7 @@
 
 | 依赖 | 要求 | 说明 |
 | --- | --- | --- |
-| <img alt="DSH" src=".github/assets/logo-dsh.png" width="16" height="16" align="absmiddle" /> DeepSeek Harness / <img alt="词元工坊" src=".github/assets/logo-tokenworks.png" width="16" height="16" align="absmiddle" /> 词元工坊 | `>= 0.2.2-rc.1 < 0.3.0` | 同时兼容 Web 与 Desktop 客户端 |
+| <img alt="DSH" src=".github/assets/logo-dsh.png" width="16" height="16" align="absmiddle" /> DeepSeek Harness | `>= 0.2.2-rc.1 < 0.3.0` | 同时兼容 Web 与 Desktop 客户端 |
 | 运行时依赖 | 无 | 纯客户端 ESM 模块，开箱即用 |
 
 ### 安装插件
@@ -73,7 +70,7 @@ npm pack --pack-destination ~/.dsh/plugin-cache
 dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-readonly-chat-0.1.0.tgz
 ```
 
-**方式二：Desktop / 词元工坊客户端安装**
+**方式二：Desktop 客户端安装**
 
 在客户端 **设置 → 插件 → 从文件安装** 中选择 `.tgz` 包，或在客户端退出后通过内置 CLI 安装并重启：
 
@@ -150,11 +147,3 @@ dsh-readonly-chat/
 ```bash
 npm test
 ```
-
----
-
-## 联系方式
-
-- **GitHub**：[@DDNdles](https://github.com/DDNdles)
-- **中科大邮箱**：[zzl_stella05@mail.ustc.edu.cn](mailto:zzl_stella05@mail.ustc.edu.cn)
-- **英文说明**：另见 [docs/DETAIL.md](docs/DETAIL.md)
