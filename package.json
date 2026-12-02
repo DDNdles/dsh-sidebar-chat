@@ -1,8 +1,8 @@
 {
   "name": "dsh-sidebar-chat",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
-  "description": "Open any conversation or subagent in a right-sidebar tab using DSH's native chat renderer without a composer",
+  "description": "Open any conversation or subagent in a right-sidebar tab without taking over the main conversation",
   "icon": "./icon.svg",
   "type": "module",
   "main": "./index.js",
@@ -42,7 +42,8 @@
         "@deepseek-ai/dsh-client-resources",
         "@deepseek-ai/dsh-client-ui-chat",
         "@deepseek-ai/dsh-client-ui-conversation",
-        "@deepseek-ai/dsh-client-ui-sidebar-right"
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-workspace"
       ]
     }
   },

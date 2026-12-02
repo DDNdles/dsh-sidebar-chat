@@ -52,9 +52,10 @@
 | **底部输入框** | 无 | 有（易误操作） | **自动隐藏（纯净查阅）** |
 | **位置与多标签** | 浮层遮挡 | 切换主视图 | **右侧栏独立 Tab，并排对照主对话** |
 
+- **自动拦截 DSH 子智能体点击**：在主对话顶部「N 个子智能体」列表、原生工作流面板或 Agent Team 中点击子智能体时，自动重定向到右侧栏独立标签页打开，**不再占用主对话**；点击普通会话与分支仍正常切换主对话；卸载插件时自动恢复默认行为。
 - 注册 `dsh-resource://sidebarchat/session/<sessionId>` 资源协议与 `dshSidebarChat` 右侧栏标签类型。
 - 打开标签时自动 `sessions.retain(...)` 保活会话引用，标签关闭或中止时立即 `reference.release()` 释放资源。
-- 子智能体会话默认以 `mode=unknown` 向控制器发起保活请求，由服务端按持久化身份自动识别 `continuable` 与 `one-shot`，避免模式不匹配错误。
+- 子智能体会话支持沿用目录提供的真实模式（`continuable` / `one-shot`）或默认以 `mode=unknown` 向控制器发起保活请求，避免模式不匹配错误。
 
 <img alt="02" src=".github/assets/route-02.svg" width="100%" />
 
@@ -69,7 +70,7 @@
 
 ### 安装插件
 
-可直接从 [Releases](https://github.com/DDNdles/dsh-sidebar-chat/releases) 下载最新 `dsh-sidebar-chat-0.1.1.tgz`，或从源码打包：
+可直接从 [Releases](https://github.com/DDNdles/dsh-sidebar-chat/releases) 下载最新 `dsh-sidebar-chat-0.1.2.tgz`，或从源码打包：
 
 ```bash
 git clone https://github.com/DDNdles/dsh-sidebar-chat.git
@@ -81,7 +82,7 @@ npm pack --pack-destination ~/.dsh/plugin-cache
 **方式一：CLI / Web profile 安装**
 
 ```bash
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-sidebar-chat-0.1.1.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-sidebar-chat-0.1.2.tgz
 ```
 
 **方式二：Desktop 客户端安装**
@@ -89,7 +90,7 @@ dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-sidebar-chat-0.1.1.tgz
 在客户端 **设置 → 插件 → 从文件安装** 中选择 `.tgz` 包，或在客户端退出后通过内置 CLI 安装并重启：
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-sidebar-chat-0.1.1.tgz"
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-sidebar-chat-0.1.2.tgz"
 ```
 
 <img alt="03" src=".github/assets/route-03.svg" width="100%" />

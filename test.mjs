@@ -164,10 +164,193 @@ for (const fn of cleanups) fn();
 assert.equal(sandbox.__DSH_SIDEBAR_CHAT__, undefined);
 assert.equal(sandbox.__DSH_READONLY_CHAT__, undefined);
 
-// 5. Official plugin manifest, icon, locale, and detail assets
+// 5. Subagent click interception via uiWorkspace.openSession (including Cordis traceable proxy)
+{
+  const CORDIS_ORIGINAL = Symbol.for('cordis.original');
+  const mainOpened = [];
+  const sidebarOpened = [];
+  let sidebarAvailable = true;
+
+  class FakeUiWorkspace {
+    openSession(target) {
+      this.recordMain(target);
+    }
+    recordMain(target) {
+      mainOpened.push(target);
+    }
+  }
+
+  const rawWorkspace = new FakeUiWorkspace();
+  const proxiedWorkspace = new Proxy(rawWorkspace, {
+    get(target, prop, receiver) {
+      if (prop === CORDIS_ORIGINAL) return target;
+      const val = Reflect.get(target, prop, receiver);
+      return typeof val === 'function' ? val.bind(receiver) : val;
+    },
+  });
+
+  const redirectCleanups = [];
+  const sessionsMock = {
+    subagentAddress(id) {
+      if (id === 'agent-resolved') {
+        return {
+          parentSessionId: 'sess-root',
+          childSessionId: 'agent-resolved',
+          mode: 'one-shot',
+        };
+      }
+      return undefined;
+    },
+    list: {
+      getSnapshot: () => ({
+        byId: {
+          'sess-root': { id: 'sess-root', title: '中科大搜索审计工作流' },
+          'sess-fork': { id: 'sess-fork', title: '分支对话' },
+          'agent-1': { id: 'agent-1', origin: 'subagent', parentId: 'sess-root' },
+          'agent-2': {
+            id: 'agent-2',
+            origin: 'subagent',
+            parentId: 'sess-root',
+            projectionValues: { subagent: { label: '搜索员·人才培养' } },
+          },
+          'agent-resolved': { id: 'agent-resolved', title: '复核员·已解析' },
+        },
+        projectionsBySession: {
+          'sess-root': {
+            values: {
+              subagentCatalog: [
+                { id: 'agent-1', label: '搜索员·院系学科', mode: 'continuable' },
+                { id: 'agent-3', label: '搜索员·校史沿革', mode: 'one-shot' },
+                { id: 'ext-1', label: '外部任务', mode: 'external' },
+              ],
+            },
+          },
+        },
+      }),
+    },
+    retain(target, options) {
+      return { target, source: options.source, release() {} };
+    },
+  };
+
+  const ctx2 = {
+    effect(fn) {
+      const cleanup = fn();
+      if (typeof cleanup === 'function') redirectCleanups.push(cleanup);
+    },
+    inject(deps, cb) {
+      assert.deepEqual([...deps], ['uiWorkspace']);
+      cb({
+        uiWorkspace: proxiedWorkspace,
+        effect: (fn) => {
+          const cleanup = fn();
+          if (typeof cleanup === 'function') redirectCleanups.push(cleanup);
+        },
+      });
+    },
+    locale: {
+      register() { return () => {}; },
+      bind() { return (key) => key; },
+    },
+    resources: { register() { return () => {}; } },
+    sidebarRightTabs: { register() { return () => {}; } },
+    sidebarRight: {
+      openResource(address, options) {
+        if (!sidebarAvailable) throw new Error('sidebarRight: no session mounted');
+        sidebarOpened.push({ address, options });
+      },
+    },
+    slots: {
+      inject(_name, fn) { return fn(); },
+      register() { return () => {}; },
+    },
+    sessions: sessionsMock,
+  };
+
+  mod.apply(ctx2);
+
+  // 5a. Clicking a subagent row from DSH's subagent dropdown (object address) -> opens in right sidebar, not main
+  proxiedWorkspace.openSession({
+    parentSessionId: 'sess-root',
+    childSessionId: 'agent-1',
+    mode: 'continuable',
+  });
+  assert.equal(mainOpened.length, 0, 'subagent click must not replace main conversation');
+  assert.equal(sidebarOpened.length, 1);
+  assert.equal(sidebarOpened[0].options.kind, 'dshSidebarChat');
+  assert.equal(sidebarOpened[0].options.preferNewPane, false);
+  assert.deepEqual({ ...mod.parseSidebarChatAddress(sidebarOpened[0].address) }, {
+    sessionId: 'agent-1',
+    parentSessionId: 'sess-root',
+    mode: 'continuable',
+    title: '搜索员·院系学科',
+  });
+
+  // 5b. Subagent opened by string id (via subagentAddress, byId.origin, or subagentCatalog) -> opens in right sidebar
+  proxiedWorkspace.openSession('agent-resolved');
+  proxiedWorkspace.openSession('agent-2');
+  proxiedWorkspace.openSession('agent-3');
+  assert.equal(mainOpened.length, 0, 'string-addressed subagents must not replace main conversation');
+  assert.equal(sidebarOpened.length, 4);
+  assert.deepEqual({ ...mod.parseSidebarChatAddress(sidebarOpened[1].address) }, {
+    sessionId: 'agent-resolved',
+    parentSessionId: 'sess-root',
+    mode: 'one-shot',
+    title: '复核员·已解析',
+  });
+  assert.deepEqual({ ...mod.parseSidebarChatAddress(sidebarOpened[2].address) }, {
+    sessionId: 'agent-2',
+    parentSessionId: 'sess-root',
+    mode: 'unknown',
+    title: '搜索员·人才培养',
+  });
+  assert.deepEqual({ ...mod.parseSidebarChatAddress(sidebarOpened[3].address) }, {
+    sessionId: 'agent-3',
+    parentSessionId: 'sess-root',
+    mode: 'one-shot',
+    title: '搜索员·校史沿革',
+  });
+
+  // 5c. Normal root sessions & forked sessions still navigate main conversation normally
+  proxiedWorkspace.openSession('sess-root');
+  proxiedWorkspace.openSession('sess-fork');
+  assert.deepEqual(mainOpened, ['sess-root', 'sess-fork']);
+  assert.equal(sidebarOpened.length, 4);
+
+  // 5d. External subagent entry is not intercepted
+  assert.equal(mod.resolveSubagentTarget('ext-1', sessionsMock), undefined);
+
+  // 5e. Fallback to native openSession when no sidebar host session is mounted
+  sidebarAvailable = false;
+  proxiedWorkspace.openSession({
+    parentSessionId: 'sess-root',
+    childSessionId: 'agent-1',
+    mode: 'continuable',
+  });
+  assert.equal(mainOpened.length, 3);
+  assert.deepEqual(mainOpened[2], {
+    parentSessionId: 'sess-root',
+    childSessionId: 'agent-1',
+    mode: 'continuable',
+  });
+  sidebarAvailable = true;
+
+  // 5f. Cleanup restores original prototype method cleanly
+  for (const fn of redirectCleanups) fn();
+  assert.equal(Object.prototype.hasOwnProperty.call(rawWorkspace, 'openSession'), false);
+  proxiedWorkspace.openSession({
+    parentSessionId: 'sess-root',
+    childSessionId: 'agent-1',
+    mode: 'continuable',
+  });
+  assert.equal(mainOpened.length, 4);
+}
+
+// 6. Official plugin manifest, icon, locale, and detail assets
 const pkg = JSON.parse(fs.readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 assert.equal(pkg.name, 'dsh-sidebar-chat');
-assert.equal(pkg.version, '0.1.1');
+assert.equal(pkg.version, '0.1.2');
+assert.ok(pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-workspace'), 'injects ui-workspace');
 assert.equal(pkg.icon, './icon.svg');
 assert.equal(pkg.exports['./icon'], './icon.svg');
 assert.equal(pkg.exports['./locale/*.json'], './locale/*.json');

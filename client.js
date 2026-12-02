@@ -65,6 +65,163 @@ window.__ModuleLoader__.load({
     };
 
     const VALID_MODES = new Set(['one-shot', 'continuable', 'unknown']);
+    const CORDIS_ORIGINAL = Symbol.for('cordis.original');
+
+    function unwrapCordisService(service) {
+      if (!service || (typeof service !== 'object' && typeof service !== 'function')) {
+        return service;
+      }
+      try {
+        return service[CORDIS_ORIGINAL] ?? service;
+      } catch {
+        return service;
+      }
+    }
+
+    function resolveSubagentTarget(target, sessions) {
+      if (target && typeof target === 'object') {
+        const childSessionId =
+          typeof target.childSessionId === 'string' ? target.childSessionId.trim() : '';
+        const parentSessionId =
+          typeof target.parentSessionId === 'string' ? target.parentSessionId.trim() : '';
+        if (childSessionId && parentSessionId) {
+          return {
+            sessionId: childSessionId,
+            parentSessionId,
+            mode: VALID_MODES.has(target.mode) ? target.mode : 'unknown',
+          };
+        }
+        return undefined;
+      }
+
+      if (typeof target !== 'string') return undefined;
+      const sessionId = target.trim();
+      if (!sessionId) return undefined;
+
+      if (typeof sessions?.subagentAddress === 'function') {
+        const resolved = sessions.subagentAddress(sessionId);
+        const childSessionId =
+          typeof resolved?.childSessionId === 'string' ? resolved.childSessionId.trim() : '';
+        const parentSessionId =
+          typeof resolved?.parentSessionId === 'string' ? resolved.parentSessionId.trim() : '';
+        if (childSessionId && parentSessionId) {
+          return {
+            sessionId: childSessionId,
+            parentSessionId,
+            mode: VALID_MODES.has(resolved.mode) ? resolved.mode : 'unknown',
+          };
+        }
+      }
+
+      const snapshot = sessions?.list?.getSnapshot?.();
+      if (!snapshot) return undefined;
+
+      const summary = snapshot.byId?.[sessionId];
+      if (
+        summary?.origin === 'subagent' &&
+        typeof summary.parentId === 'string' &&
+        summary.parentId.trim()
+      ) {
+        const parentSessionId = summary.parentId.trim();
+        const catalogEntry = snapshot.projectionsBySession?.[parentSessionId]?.values?.subagentCatalog?.find(
+          (entry) => entry?.id === sessionId,
+        );
+        const mode =
+          catalogEntry?.mode && VALID_MODES.has(catalogEntry.mode) ? catalogEntry.mode : 'unknown';
+        return {
+          sessionId,
+          parentSessionId,
+          mode,
+        };
+      }
+
+      const projections = snapshot.projectionsBySession;
+      if (projections && typeof projections === 'object') {
+        for (const [parentId, proj] of Object.entries(projections)) {
+          const entry = proj?.values?.subagentCatalog?.find((item) => item?.id === sessionId);
+          if (entry && entry.mode !== 'external') {
+            return {
+              sessionId,
+              parentSessionId: parentId,
+              mode: VALID_MODES.has(entry.mode) ? entry.mode : 'unknown',
+            };
+          }
+        }
+      }
+
+      return undefined;
+    }
+
+    function resolveSessionTitle(sessions, sessionId, parentSessionId) {
+      const snapshot = sessions?.list?.getSnapshot?.();
+      if (!snapshot) return undefined;
+      if (parentSessionId) {
+        const entry = snapshot.projectionsBySession?.[parentSessionId]?.values?.subagentCatalog?.find(
+          (item) => item?.id === sessionId,
+        );
+        if (typeof entry?.label === 'string' && entry.label.trim()) {
+          return entry.label.trim();
+        }
+      }
+      const summary = snapshot.byId?.[sessionId];
+      if (
+        typeof summary?.projectionValues?.subagent?.label === 'string' &&
+        summary.projectionValues.subagent.label.trim()
+      ) {
+        return summary.projectionValues.subagent.label.trim();
+      }
+      if (typeof summary?.title === 'string' && summary.title.trim()) {
+        return summary.title.trim();
+      }
+      return undefined;
+    }
+
+    function patchOpenSession(uiWorkspace, sessions, openInSidebar) {
+      const targetService = unwrapCordisService(uiWorkspace);
+      if (!targetService || typeof targetService.openSession !== 'function') {
+        return undefined;
+      }
+      const hadOwn = Object.prototype.hasOwnProperty.call(targetService, 'openSession');
+      const ownDescriptor = hadOwn
+        ? Object.getOwnPropertyDescriptor(targetService, 'openSession')
+        : undefined;
+      const originalOpenSession = targetService.openSession;
+
+      function interceptedOpenSession(target) {
+        const subagent = resolveSubagentTarget(target, sessions);
+        if (subagent) {
+          try {
+            const title = resolveSessionTitle(
+              sessions,
+              subagent.sessionId,
+              subagent.parentSessionId,
+            );
+            openInSidebar({
+              sessionId: subagent.sessionId,
+              parentSessionId: subagent.parentSessionId,
+              mode: subagent.mode,
+              ...(title ? { title } : {}),
+              preferNewPane: false,
+            });
+            return;
+          } catch {
+            // Fall back to native navigation if no sidebar host session is mounted.
+          }
+        }
+        return originalOpenSession.call(this, target);
+      }
+
+      targetService.openSession = interceptedOpenSession;
+
+      return () => {
+        if (targetService.openSession !== interceptedOpenSession) return;
+        if (hadOwn && ownDescriptor) {
+          Object.defineProperty(targetService, 'openSession', ownDescriptor);
+        } else {
+          delete targetService.openSession;
+        }
+      };
+    }
 
     function buildSidebarChatAddress(options) {
       const sessionId = typeof options?.sessionId === 'string' ? options.sessionId.trim() : '';
@@ -250,10 +407,8 @@ window.__ModuleLoader__.load({
               const parsed = parseSidebarChatAddress(address);
               if (!parsed) return t('tab.fallback');
               if (parsed.title) return parsed.title;
-              const summary = ctx.sessions?.list?.getSnapshot?.()?.byId?.[parsed.sessionId];
               return (
-                summary?.projectionValues?.subagent?.label ||
-                summary?.title ||
+                resolveSessionTitle(ctx.sessions, parsed.sessionId, parsed.parentSessionId) ||
                 parsed.sessionId
               );
             },
@@ -318,6 +473,19 @@ window.__ModuleLoader__.load({
           }
         };
       }, 'dsh-sidebar-chat: bridge');
+
+      const installSubagentRedirect = (scope) => {
+        scope.effect(
+          () => patchOpenSession(scope.uiWorkspace, ctx.sessions, api.openSession),
+          'dsh-sidebar-chat: redirect subagent clicks',
+        );
+      };
+
+      if (typeof ctx.inject === 'function') {
+        ctx.inject(['uiWorkspace'], installSubagentRedirect);
+      } else if (ctx.uiWorkspace) {
+        installSubagentRedirect(ctx);
+      }
     }
 
     return {
@@ -328,6 +496,9 @@ window.__ModuleLoader__.load({
       ADDRESS_PREFIX,
       buildSidebarChatAddress,
       parseSidebarChatAddress,
+      resolveSubagentTarget,
+      resolveSessionTitle,
+      patchOpenSession,
       buildReadonlyChatAddress: buildSidebarChatAddress,
       parseReadonlyChatAddress: parseSidebarChatAddress,
     };
