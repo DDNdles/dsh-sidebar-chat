@@ -70,7 +70,7 @@
 
 ### 安装插件
 
-可直接从 [Releases](https://github.com/DDNdles/dsh-sidebar-chat/releases) 下载最新 `dsh-sidebar-chat-0.1.2.tgz`，或从源码打包：
+可直接从 [Releases](https://github.com/DDNdles/dsh-sidebar-chat/releases) 下载最新 `dsh-sidebar-chat-0.1.3.tgz`，或从源码打包：
 
 ```bash
 git clone https://github.com/DDNdles/dsh-sidebar-chat.git
@@ -82,7 +82,7 @@ npm pack --pack-destination ~/.dsh/plugin-cache
 **方式一：CLI / Web profile 安装**
 
 ```bash
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-sidebar-chat-0.1.2.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-sidebar-chat-0.1.3.tgz
 ```
 
 **方式二：Desktop 客户端安装**
@@ -90,7 +90,7 @@ dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-sidebar-chat-0.1.2.tgz
 在客户端 **设置 → 插件 → 从文件安装** 中选择 `.tgz` 包，或在客户端退出后通过内置 CLI 安装并重启：
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-sidebar-chat-0.1.2.tgz"
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-sidebar-chat-0.1.3.tgz"
 ```
 
 <img alt="03" src=".github/assets/route-03.svg" width="100%" />
@@ -118,20 +118,22 @@ ctx.sidebarRight.openResource(address, {
 | `parent` | 否 | — | 若为子智能体会话，传入父会话 `parentSessionId` |
 | `mode` | 否 | `unknown` | 子智能体模式：`unknown`（推荐，自动适配）/ `continuable` / `one-shot` |
 | `title` | 否 | 会话标题 | 自定义右侧栏标签页显示标题 |
+| `interactive` | 否 | `false` | 传 `1` 时保留原生底部输入框，供 [`dsh-side-question`](https://github.com/DDNdles/dsh-side-question) 等插件发起侧边交互提问 |
 
-### 方式二：全局桥接对象（`globalThis.__DSH_SIDEBAR_CHAT__`）
+### 方式二：Cordis 服务（`ctx.dshSidebarChat`）与全局桥接（`globalThis.__DSH_SIDEBAR_CHAT__`）
 
 ```ts
-globalThis.__DSH_SIDEBAR_CHAT__?.openSession({
+ctx.dshSidebarChat.openSession({
   sessionId,
   parentSessionId,
   title: label,
   mode: 'unknown',
+  interactive: false, // 传 true 时保留原生底部输入框
   preferNewPane: false,
 });
 ```
 
-> 兼容提示：同时保留 `globalThis.__DSH_READONLY_CHAT__` 作为向后兼容别名。
+> 兼容提示：客户端同时提供 Cordis 服务 `dshSidebarChat`、宿主提供 `dshSidebarChatHost`（供强依赖插件通过 Cordis `inject` 声明），并保留 `globalThis.__DSH_SIDEBAR_CHAT__` / `globalThis.__DSH_READONLY_CHAT__`。
 
 <img alt="04" src=".github/assets/route-04.svg" width="100%" />
 

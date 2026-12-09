@@ -69,7 +69,7 @@
 
 ### プラグインの導入
 
-[Releases](https://github.com/DDNdles/dsh-sidebar-chat/releases) から `dsh-sidebar-chat-0.1.1.tgz` を取得するか、ソースからパックします：
+[Releases](https://github.com/DDNdles/dsh-sidebar-chat/releases) から `dsh-sidebar-chat-0.1.3.tgz` を取得するか、ソースからパックします：
 
 ```bash
 git clone https://github.com/DDNdles/dsh-sidebar-chat.git
@@ -81,7 +81,7 @@ npm pack --pack-destination ~/.dsh/plugin-cache
 **方法 1：CLI / Web プロファイル**
 
 ```bash
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-sidebar-chat-0.1.1.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-sidebar-chat-0.1.3.tgz
 ```
 
 **方法 2：Desktop クライアント**
@@ -89,7 +89,7 @@ dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-sidebar-chat-0.1.1.tgz
 **設定 → プラグイン → ファイルからインストール** で `.tgz` を選ぶか、同梱 CLI で追加して再起動します：
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-sidebar-chat-0.1.1.tgz"
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-sidebar-chat-0.1.3.tgz"
 ```
 
 <img alt="03" src="../assets/route-03.svg" width="100%" />

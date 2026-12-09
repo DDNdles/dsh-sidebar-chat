@@ -64,6 +64,20 @@ assert.deepEqual({ ...mod.parseSidebarChatAddress(rootAddr) }, {
   sessionId: 'sess-main',
   title: 'Main',
 });
+const interactiveAddr = mod.buildSidebarChatAddress({
+  sessionId: 'sess-side-q',
+  title: 'Side Question',
+  interactive: true,
+});
+assert.equal(
+  interactiveAddr,
+  'dsh-resource://sidebarchat/session/sess-side-q?title=Side+Question&interactive=1',
+);
+assert.deepEqual({ ...mod.parseSidebarChatAddress(interactiveAddr) }, {
+  sessionId: 'sess-side-q',
+  title: 'Side Question',
+  interactive: true,
+});
 assert.equal(mod.parseSidebarChatAddress('dsh-resource://subagentchat/session/x?parent=p&mode=one-shot'), undefined);
 
 // 2. Plugin registration & resource provider lifecycle
@@ -75,7 +89,14 @@ const opened = [];
 let released = 0;
 
 const registeredLocales = {};
+const providedServices = new Map();
 const ctx = {
+  reflect: {
+    provide(name, value) {
+      providedServices.set(name, value);
+      return () => { providedServices.delete(name); };
+    },
+  },
   effect(fn) {
     const cleanup = fn();
     if (typeof cleanup === 'function') cleanups.push(cleanup);
@@ -132,7 +153,9 @@ assert.equal(tabDef.canOpen(subAddr), true);
 assert.equal(tabDef.title(subAddr), '搜索员·校史沿革');
 assert.equal(slotRegistrations.length, 2);
 
-// 3. Global bridge openSession (+ legacy alias)
+// 3. Cordis service + global bridge openSession (+ legacy alias)
+assert.ok(providedServices.has('dshSidebarChat'), 'Cordis dshSidebarChat service registered');
+assert.equal(providedServices.get('dshSidebarChat'), sandbox.__DSH_SIDEBAR_CHAT__, 'Cordis service matches bridge');
 assert.ok(sandbox.__DSH_SIDEBAR_CHAT__, 'primary global bridge registered');
 assert.equal(sandbox.__DSH_READONLY_CHAT__, sandbox.__DSH_SIDEBAR_CHAT__, 'legacy global bridge alias matches');
 sandbox.__DSH_SIDEBAR_CHAT__.openSession({
@@ -143,6 +166,34 @@ sandbox.__DSH_SIDEBAR_CHAT__.openSession({
 assert.equal(opened.length, 1);
 assert.equal(opened[0].options.kind, 'dshSidebarChat');
 assert.equal(opened[0].options.preferNewPane, false);
+
+// 3b. Interactive mode keeps native composer enabled and disables hero shell on blank sessions
+const tabComponent = slotRegistrations[0].component;
+const panelComponent = slotRegistrations[1].component;
+const interactiveTree = tabComponent({
+  useTabInfo: () => ({ tab: { contentId: interactiveAddr } }),
+  useResource: () => ({ value: { parsed: { sessionId: 'sess-side-q', interactive: true }, reference: { id: 'ref' } } }),
+  SessionProvider: 'SessionProvider',
+  renderSlot: (name, props) => ({ slot: name, props }),
+  t: (k) => k,
+});
+assert.equal(interactiveTree.props.className, 'dsc-root dsc-interactive');
+assert.equal(interactiveTree.props['data-sidebar-chat'], 'interactive');
+const renderedFactoryCalls = [];
+panelComponent({
+  sessionId: 'sess-side-q',
+  interactive: true,
+  useSession: (sel) => sel({ blank: true, openState: 'open', running: false }),
+  useConversation: (sel) => sel({ activeTargets: new Set() }),
+  useSessions: (sel) => sel({ byId: { 'sess-side-q': { blank: true } } }),
+  renderFactorySlot: (name, props) => {
+    renderedFactoryCalls.push({ name, props });
+    return null;
+  },
+});
+assert.equal(renderedFactoryCalls.length, 1);
+assert.equal(renderedFactoryCalls[0].props.hero, false);
+assert.equal(renderedFactoryCalls[0].props.phase, 'active');
 
 // 4. Resource stream retains & releases on abort
 const ac = new AbortController();
@@ -161,8 +212,32 @@ assert.equal(end.done, true);
 assert.equal(released, 1);
 
 for (const fn of cleanups) fn();
+assert.equal(providedServices.has('dshSidebarChat'), false);
 assert.equal(sandbox.__DSH_SIDEBAR_CHAT__, undefined);
 assert.equal(sandbox.__DSH_READONLY_CHAT__, undefined);
+
+// 4b. Host entry exposes dshSidebarChatHost service marker
+{
+  const hostMod = await import(new URL('./index.js', import.meta.url));
+  const hostServices = new Map();
+  const hostCleanups = [];
+  hostMod.apply({
+    reflect: {
+      provide(name, value) {
+        hostServices.set(name, value);
+        return () => { hostServices.delete(name); };
+      },
+    },
+    effect(fn) {
+      const cleanup = fn();
+      if (typeof cleanup === 'function') hostCleanups.push(cleanup);
+    },
+  });
+  assert.ok(hostServices.has('dshSidebarChatHost'), 'host provides dshSidebarChatHost');
+  assert.equal(hostServices.get('dshSidebarChatHost').version, '0.1.3');
+  for (const fn of hostCleanups) fn();
+  assert.equal(hostServices.has('dshSidebarChatHost'), false);
+}
 
 // 5. Subagent click interception via uiWorkspace.openSession (including Cordis traceable proxy)
 {
@@ -349,7 +424,7 @@ assert.equal(sandbox.__DSH_READONLY_CHAT__, undefined);
 // 6. Official plugin manifest, icon, locale, and detail assets
 const pkg = JSON.parse(fs.readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 assert.equal(pkg.name, 'dsh-sidebar-chat');
-assert.equal(pkg.version, '0.1.2');
+assert.equal(pkg.version, '0.1.3');
 assert.ok(pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-workspace'), 'injects ui-workspace');
 assert.equal(pkg.icon, './icon.svg');
 assert.equal(pkg.exports['./icon'], './icon.svg');

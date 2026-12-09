@@ -15,9 +15,10 @@ window.__ModuleLoader__.load({
 
     const CSS = [
       '.dsc-root{width:100%;min-width:0;height:100%;min-height:0;display:flex;position:relative;}',
-      '.dsc-root [data-composer-seat]{display:none !important;}',
-      '.dsc-root [data-conversation-region="composer"]{display:none !important;}',
-      '.dsc-root [data-conversation-scroll]{padding-bottom:16px;}',
+      '.dsc-root.dsc-readonly [data-composer-seat]{display:none !important;}',
+      '.dsc-root.dsc-readonly [data-conversation-region="composer"]{display:none !important;}',
+      '.dsc-root.dsc-readonly [data-conversation-scroll]{padding-bottom:16px;}',
+      '.dsc-root.dsc-interactive [data-conversation-content]{width:100%;height:100%;min-height:0;}',
       '.dsc-empty{display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:24px;color:var(--dsw-alias-label-secondary,#888);font-size:13px;text-align:center;}',
     ].join('\n');
 
@@ -235,6 +236,9 @@ window.__ModuleLoader__.load({
       if (typeof options.title === 'string' && options.title.trim()) {
         query.set('title', options.title.trim());
       }
+      if (options.interactive === true) {
+        query.set('interactive', '1');
+      }
       const qs = query.toString();
       return `${ADDRESS_PREFIX}${encodeURIComponent(sessionId)}${qs ? `?${qs}` : ''}`;
     }
@@ -263,10 +267,13 @@ window.__ModuleLoader__.load({
       const rawMode = url.searchParams.get('mode') || 'unknown';
       const mode = VALID_MODES.has(rawMode) ? rawMode : 'unknown';
       const title = url.searchParams.get('title') || undefined;
+      const rawInteractive = url.searchParams.get('interactive');
+      const interactive = rawInteractive === '1' || rawInteractive === 'true';
       return {
         sessionId,
         ...(parentSessionId ? { parentSessionId, mode } : {}),
         ...(title ? { title } : {}),
+        ...(interactive ? { interactive: true } : {}),
       };
     }
 
@@ -318,7 +325,7 @@ window.__ModuleLoader__.load({
     }
 
     function SidebarConversationPanel(props) {
-      const { sessionId, useSession, useConversation, useSessions, renderFactorySlot } = props;
+      const { sessionId, interactive, useSession, useConversation, useSessions, renderFactorySlot } = props;
       const session = useSession((value) => value);
       const conversation = useConversation((value) => value);
       const summaryBlank = useSessions((state) => state.byId[sessionId]?.blank);
@@ -332,7 +339,9 @@ window.__ModuleLoader__.load({
       const settling =
         shellPhase === 'blank' && session?.openState === 'loading' && summaryBlank !== true;
       const hero =
-        shellPhase === 'blank' && (session?.openState === 'open' || summaryBlank === true);
+        interactive !== true &&
+        shellPhase === 'blank' &&
+        (session?.openState === 'open' || summaryBlank === true);
       return renderFactorySlot(
         'conversation.content',
         {
@@ -351,23 +360,28 @@ window.__ModuleLoader__.load({
       const { tab } = useTabInfo();
       const resource = useResource(tab.contentId);
       const value = resource?.value;
+      const interactive =
+        value?.parsed?.interactive === true ||
+        parseSidebarChatAddress(tab.contentId)?.interactive === true;
+      const rootClass = interactive ? 'dsc-root dsc-interactive' : 'dsc-root dsc-readonly';
+      const modeAttr = interactive ? 'interactive' : 'readonly';
       if (resource?.error) {
         const message =
           typeof resource.error === 'string'
             ? resource.error
             : resource.error?.message || t('state.error');
-        return h('div', { className: 'dsc-root', 'data-sidebar-chat': '' },
+        return h('div', { className: rootClass, 'data-sidebar-chat': modeAttr },
           h('div', { className: 'dsc-empty' }, message));
       }
       return h(
         'div',
-        { className: 'dsc-root', 'data-sidebar-chat': '' },
+        { className: rootClass, 'data-sidebar-chat': modeAttr },
         value === undefined
           ? h('div', { className: 'dsc-empty' }, t('state.loading'))
           : h(
               SessionProvider,
               { session: value.reference },
-              renderSlot(CONVERSATION_SLOT, {}),
+              renderSlot(CONVERSATION_SLOT, { interactive }),
             ),
       );
     }
@@ -447,6 +461,7 @@ window.__ModuleLoader__.load({
       );
 
       const api = {
+        version: '0.1.3',
         kind: TAB_KIND,
         protocol: RESOURCE_PROTOCOL,
         buildAddress: buildSidebarChatAddress,
@@ -460,6 +475,13 @@ window.__ModuleLoader__.load({
           return address;
         },
       };
+
+      if (typeof ctx.reflect?.provide === 'function') {
+        const disposeService = ctx.reflect.provide('dshSidebarChat', api);
+        ctx.effect(() => () => {
+          void disposeService();
+        }, 'dsh-sidebar-chat: service');
+      }
 
       ctx.effect(() => {
         if (typeof globalThis !== 'undefined') {

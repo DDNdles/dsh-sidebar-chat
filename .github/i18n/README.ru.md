@@ -69,7 +69,7 @@
 
 ### Установка плагина
 
-Скачайте `dsh-sidebar-chat-0.1.1.tgz` из [Releases](https://github.com/DDNdles/dsh-sidebar-chat/releases) или упакуйте локально:
+Скачайте `dsh-sidebar-chat-0.1.3.tgz` из [Releases](https://github.com/DDNdles/dsh-sidebar-chat/releases) или упакуйте локально:
 
 ```bash
 git clone https://github.com/DDNdles/dsh-sidebar-chat.git
@@ -81,7 +81,7 @@ npm pack --pack-destination ~/.dsh/plugin-cache
 **Вариант 1: Профиль CLI / Web**
 
 ```bash
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-sidebar-chat-0.1.1.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-sidebar-chat-0.1.3.tgz
 ```
 
 **Вариант 2: Desktop-клиент**
@@ -89,7 +89,7 @@ dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-sidebar-chat-0.1.1.tgz
 Установите `.tgz` через **Настройки → Плагины → Установить из файла** или через CLI Desktop и перезапустите клиент:
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-sidebar-chat-0.1.1.tgz"
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-sidebar-chat-0.1.3.tgz"
 ```
 
 <img alt="03" src="../assets/route-03.svg" width="100%" />
