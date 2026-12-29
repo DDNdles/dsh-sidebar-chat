@@ -35,6 +35,8 @@
 </p>
 </div>
 
+> **退役说明（DSH >= 0.4）**：DeepSeek Harness `0.4.0+` 已通过官方 `@deepseek-ai/dsh-client-ui-subagent` 原生内置右侧栏对话（支持拖拽任意会话与打开子智能体，`dsh-resource://subagentchat/session/...`）。本插件已从 `Better-DeepSeek-Harness` 整合包中退役；`dsh-workflow` 等下游插件已切换为优先调用官方原生 `subagentchat`（仅保留本仓库供 DSH 0.3.x 用户使用）。
+
 面向 **DeepSeek Harness (DSH)** 的**轻量级侧边栏原生对话插件**。可在右侧栏独立标签页中直接复用主对话的原生会话渲染器打开任意会话或子智能体，界面排版、思考过程、工具调用与代码块均与主对话完全一致，同时自动隐藏底部输入框，方便与左侧主对话并排对照查阅。
 
 <p align="center">

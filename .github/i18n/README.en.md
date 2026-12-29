@@ -35,6 +35,8 @@
 </p>
 </div>
 
+> **Retirement Notice (DSH >= 0.4)**: DeepSeek Harness `0.4.0+` natively ships right-sidebar conversation tabs via `@deepseek-ai/dsh-client-ui-subagent` (`dsh-resource://subagentchat/session/...`, supporting dragged root sessions and subagent sessions). This plugin has been retired from `Better-DeepSeek-Harness`, and downstream plugins such as `dsh-workflow` now use DSH's built-in `subagentchat` natively. This repository remains available for DSH 0.3.x users.
+
 **A lightweight, native read-only conversation viewer in the right sidebar for DeepSeek Harness (DSH).** Open any conversation or subagent session in a dedicated right-sidebar tab using DSH's exact main-chat renderer—preserving reasoning blocks, tool calls, diffs, and Markdown formatting while automatically hiding the bottom composer for distraction-free inspection.
 
 <p align="center">
